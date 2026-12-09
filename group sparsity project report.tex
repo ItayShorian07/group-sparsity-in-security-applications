@@ -57,36 +57,37 @@
   publisher={IEEE}
 }
 
-@article{Ozay,
-  title={Sparse malicious false data injection attacks and defense mechanisms in smart grids},
-  author={Ozay, Mete and Esnaola, Inaki and Vural, Fatos T Yarman and Kulkarni, Sanjeev R and Poor, H Vincent},
-  journal={IEEE Transactions on Smart Grid},
-  volume={7},
-  number={6},
-  pages={2744--2755},
-  year={2016},
-  publisher={IEEE}
+@inproceedings{Hegde2015,
+  title={A nearly-linear time framework for graph-structured sparsity},
+  author={Hegde, Chinmay and Indyk, Piotr and Schmidt, Ludwig},
+  booktitle={Proceedings of the 32nd International Conference on Machine Learning},
+  series={Proceedings of Machine Learning Research},
+  volume={37},
+  pages={928--937},
+  year={2015},
+  publisher={PMLR}
 }
 
-@article{XuLGSR,
-  title={Approximately locality-constrained group sparse representation for robust face recognition},
-  author={Xu, Yong and Zhang, Zhong and Lu, Guangming and Yang, Jian},
-  journal={Pattern Recognition},
-  volume={47},
+@article{Ozay,
+  title={Machine learning methods for attack detection in the smart grid},
+  author={Ozay, Mete and Esnaola, Inaki and Vural, Fatos T. Yarman and Kulkarni, Sanjeev R. and Poor, H. Vincent},
+  journal={IEEE Transactions on Neural Networks and Learning Systems},
+  volume={27},
   number={8},
-  pages={2746--2754},
-  year={2014},
-  publisher={Elsevier}
+  pages={1773--1786},
+  year={2016},
+  doi={10.1109/TNNLS.2015.2404803}
 }
 
 @article{GLHAD,
-  title={GLHAD: Group-Lasso Hybrid Attack Detector for Multistage Manufacturing Systems},
-  author={Kokhahi, F and Li, Z},
-  journal={ASME Journal of Computing and Information Science in Engineering},
+  title={{GLHAD}: A group {Lasso}-based hybrid attack detection and localization framework for multistage manufacturing systems},
+  author={Kokhahi, Ahmad and Li, Dan},
+  journal={Journal of Computing and Information Science in Engineering},
   volume={24},
-  number={3},
+  number={7},
+  pages={071006},
   year={2024},
-  publisher={American Society of Mechanical Engineers}
+  doi={10.1115/1.4063862}
 }
 
 @article{Mardani,
@@ -102,20 +103,23 @@
 
 @inproceedings{ChaoLGSR,
   title={Locality-constrained group sparse representation for robust face recognition},
-  author={Chao, Yin-Wen and Yeh, Yi-Ren and Chen, Yu-Wen and Lee, Yuh-Jye and Wang, Yu-Chiang Frank},
+  author={Chao, Yu-Wei and Yeh, Yi-Ren and Chen, Yu-Wen and Lee, Yuh-Jye and Wang, Yu-Chiang Frank},
   booktitle={2011 18th IEEE International Conference on Image Processing},
   pages={761--764},
   year={2011},
-  organization={IEEE}
+  organization={IEEE},
+  doi={10.1109/ICIP.2011.6116666}
 }
 
-@techreport{Yadav2010,
+@inproceedings{Yadav2010,
   title={Detecting algorithmically generated malicious domain names},
-  author={Yadav, Sandeep and Reddy, Ashwath KK and Reddy, AL Narasimha and Ranjan, Supranamaya},
+  author={Yadav, Sandeep and Reddy, Ashwath K. K. and Reddy, A. L. Narasimha and Ranjan, Supranamaya},
+  booktitle={Proceedings of the 10th ACM SIGCOMM Conference on Internet Measurement},
+  pages={48--61},
   year={2010},
-  institution={Texas A\&M University},
-  note={Technical Report}
+  doi={10.1145/1879141.1879148}
 }
+
 @article{Tseng2001,
   author={Tseng, Paul},
   title={Convergence of a Block Coordinate Descent Method for Nondifferentiable Minimization},
@@ -142,6 +146,16 @@
   year={2017},
   howpublished={\url{https://www.unb.ca/cic/datasets/ids-2017.html}}
 }
+
+@techreport{Vassilev2025,
+  title={Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations},
+  author={Vassilev, Apostol and Oprea, Alina and Fordyce, Alie and Anderson, Hyrum and Davies, Xander and Hamin, Maia},
+  institution={National Institute of Standards and Technology},
+  type={NIST AI},
+  number={100-2e2025},
+  year={2025},
+  doi={10.6028/NIST.AI.100-2e2025}
+}
 \end{filecontents}
 \title{\textbf{Group Sparsity in Security Applications}\\[0.4em]\large Project Report}
 \author{Itay Shorian \\ Advisor: Dr.\ Nadav Hallak}
@@ -151,6 +165,10 @@
 \begin{abstract}
 \noindent
 This project report reviews the application of Group Sparsity in security-oriented systems. We classify applications into four domains: Cyber-Physical Systems, Network Traffic Analysis, Smart Grids, and Biometric Security. For each domain, we present the mathematical formulation, the optimization model, and the algorithmic solution utilized to detect and mitigate threats. Additionally, we discuss emerging applications in detecting algorithmically generated malicious domains.
+The review highlights the difficulty of defining groups that reflect the structure of anomalies in real systems.
+We evaluate a Variational Autoencoder (VAE) on CICIDS2017 and use controlled synthetic experiments to compare VAE+Lasso with an online linear baseline and to assess the effect of a group penalty.
+On CICIDS2017, a threshold calibrated on Monday yielded a false-positive rate of nearly 32\% on benign Friday traffic, and grouping anomaly scores by destination and time had little effect on flow-level F1 relative to Lasso.
+For destination-grouped synthetic attacks, Group Lasso improved flow ranking and attack recovery relative to Lasso, with lower flow-level F1 at both thresholds tested in the most nonlinear setting.
 \end{abstract}
 
 \section{Introduction}
@@ -190,19 +208,21 @@ In standard $k$-sparsity, the support is allowed to be any subset of cardinality
     \text{supp}(x) \in \mathbb{M}.
 \]
 This generally implies that the nonzero coefficients must appear in specific configurations, effectively constraining $x$ to lie in a union of low-dimensional subspaces defined by $\mathbb{M}$.
-Let $\mathcal{G} = \{G_1, \dots, G_m\}$ be a collection of groups describing these patterns. Typical examples include:
+\begin{samepage}
+Typical examples include:
 \begin{itemize}
-    \item \textbf{Group sparsity:} The allowed supports are unions of a small number of disjoint groups.
-    \item \textbf{Tree-structured sparsity:} Nonzero entries must follow a rooted hierarchy (e.g., if a node is nonzero, its parent must also be nonzero).
-    \item \textbf{Graph sparsity:} The support must form a connected subgraph over an underlying topology.
+    \item \textbf{Group sparsity:} A support is the union of a few disjoint groups~\cite{YuanLin2006}.
+    \item \textbf{Tree-structured sparsity:} Nonzero entries follow a rooted hierarchy, so the parent of each active nonroot node is also active~\cite{Baraniuk}.
+    \item \textbf{Graph sparsity:} The support is organized into a small number of connected components in an underlying graph. A connected support is the case with one component~\cite{Hegde2015}.
 \end{itemize}
-Structured sparsity is typically enforced by replacing the $\ell_1$ norm with structured norms (such as the $\ell_{2,1}$ norm) that penalize deviations from the allowed patterns $\mathbb{M}$.
+\end{samepage}
+For disjoint groups, the mixed $\ell_{2,1}$ norm provides a convex penalty that promotes the selection of entire groups.
 
 \section{Group Sparsity}
 
 Consider a partition of the index set $\{1,\dots,n\}$ into $m$ disjoint groups $\mathcal{G} = \{G_1, \dots, G_m\}$, where $G_i \subseteq \{1,\dots,n\}$.
 A vector $x$ is said to be \textit{group-sparse} if the sub-vectors $x_{G_i}$ are identically zero for the majority of groups (i.e., $x_{G_i} = 0$ for most $i$).
-To promote this structure, we utilize the mixed $\ell_{2,1}$-norm (Group-Lasso penalty), defined as the sum of the Euclidean norms of the sub-vectors:
+To promote this structure, we utilize the mixed $\ell_{2,1}$-norm (Group-Lasso penalty)~\cite{YuanLin2006}, defined as the sum of the Euclidean norms of the sub-vectors:
 \[
 \|x\|_{2,1} = \sum_{i=1}^m \|x_{G_i}\|_2.
 \]
@@ -219,13 +239,12 @@ Structured sparsity plays an increasingly important role in detecting, character
 \subsection{Cyber-Physical Manufacturing Systems}
 
 In multistage manufacturing systems, identifying the source of a fault is challenging because errors propagate downstream. Malicious False Data Injection (FDI) attacks or component failures in one stage affect quality measurements in all subsequent stages. This dependency creates a \textit{grouped} structure in the error vector.
-The relationship between quality measurements $y$ and the fault sources $u$ is modeled via a Stream of Variation (SoV) state-space model, often reduced to a linear form $y = \Phi u + v$. Kokhahi and Li~\cite{GLHAD} formulate the fault isolation problem as a Group Lasso regression:
+Kokhahi and Li~\cite{GLHAD} use a state-space model to estimate the nominal measurements and obtain a residual vector $r$. Their GLHAD framework fits these residuals using Group Lasso with one coefficient block per manufacturing stage. The standard Group Lasso objective illustrates this regression step:
 \[
-    \min_{u} \frac{1}{2} \|y - \Phi u\|_2^2 + \lambda \sum_{k=1}^K \|u_k\|_2,
+    \min_{u} \frac{1}{2} \|r - \Phi u\|_2^2 + \lambda \sum_{k=1}^K \|u_k\|_2,
 \]
-where $u_k$ represents the fault vector associated with the $k$-th manufacturing stage. By using the $\ell_{2,1}$ norm, the estimator enforces sparsity at the stage level rather than the sensor level.
-\textbf{Algorithmic Solution:} This problem is typically solved using \textit{Block Coordinate Descent (BCD)}. The algorithm iteratively optimizes a single block (stage) $u_k$ while keeping others fixed.
-\textit{Convergence conditions:} For the displayed quadratic loss with disjoint group penalties, cyclic exact BCD has globally optimal accumulation points if its initial level set is compact and every block subproblem has a unique minimizer~\cite{Tseng2001}. These sufficient conditions must be checked; convexity alone does not justify the convergence claim.
+where $u_k$ contains the coefficients for stage $k$ and $\Phi$ maps the stage coefficients to the residuals. The penalty promotes sparsity at the stage level.
+\textbf{Algorithmic Solution:} GLHAD uses the fitted residuals in stage-level Hotelling $T^2$ tests to identify affected stages.
 
 \subsection{Network Traffic Anomaly Detection}
 
@@ -237,31 +256,19 @@ To robustly detect these attacks, the traffic matrix is decomposed into a low-ra
 \]
 Here, $R$ maps origin--destination flows to measured links and $\mathcal{P}_{\Omega}$ retains the available link observations. The nuclear norm promotes a low-rank nominal component, while the $\ell_1$ norm promotes isolated sparse flow--time anomalies. Their online Algorithm~2 factors the low-rank component and alternates a Lasso anomaly update with ridge-regression/subspace updates. A group-sparse extension would require replacing or augmenting $\|A\|_1$ with a penalty such as $\sum_g\|A_{G_g}\|_2$, together with attack data whose groups have an externally justified meaning; it is not part of the original paper.
 
-\subsection{Sparse Malicious False Data Injection Attacks in Smart Grids}
+\subsection{Detection of False Data Injection in Smart Grids}
 
-State estimation in smart grids is traditionally performed using Weighted Least Squares (WLS). The linearized measurement model is given by:
-\[
-    z = Hx + e,
-\]
-where $H$ is the Jacobian matrix determined by the grid topology. In a False Data Injection Attack (FDIA), an adversary injects a vector $a = Hc$ to bias the state estimate while avoiding detection by standard residual tests.
-Since physical access to sensors is constrained, the attack vector $a$ is sparse. Moreover, because attackers typically compromise entire substations, the attack exhibits group sparsity. Ozay et al.~\cite{Ozay} formulate the defense mechanism as:
-\[
-    (\hat{x}, \hat{a}) = \arg\min_{x, a} \frac{1}{2} \|z - Hx - a\|_2^2 + \lambda \|a\|_{2,1}.
-\]
-The $\ell_{2,1}$ norm promotes block-sparsity, helping to identify and zero out uncompromised sensor groups.
-\textbf{Algorithmic Solution:} This optimization is solved via the \textit{Alternating Direction Method of Multipliers (ADMM)}.
-\textit{Theoretical Guarantee:} ADMM is particularly suitable for smart grids as it allows for distributed implementation and is theoretically guaranteed to converge to the global optimum for this convex problem setup.
+Ozay et al.~\cite{Ozay} study false data injection detection in hierarchical smart grids where measurements are organized into clusters.
+\textbf{Algorithmic Solution:} Their framework uses supervised and semi-supervised learning to classify measurements as normal or compromised. It combines features or local decisions across clusters.
 
 \subsection{Robust Face Recognition with Locality Constraints}
 
-In biometric security, standard Sparse Representation Classification (SRC) methods assume that occlusion (noise) is sparse and randomly distributed. However, real-world disguises (e.g., sunglasses, scarves) form contiguous spatial blocks. Furthermore, standard sparse coding does not consider the local manifold structure of face data, leading to unstable representations.
-To address this, \textit{Locality-constrained Group Sparse Representation (LGSR)}, as proposed by Xu et al.~\cite{XuLGSR} and Chao et al.~\cite{ChaoLGSR}, models the error term using group sparsity (matching spatial blocks) while enforcing locality on the dictionary atoms. The problem is formulated as:
+Sparse Representation Classification (SRC) reconstructs a query image from a dictionary of training images. Chao et al.~\cite{ChaoLGSR} extend this approach by grouping training images by identity and weighting coefficients according to the distance between each training image and the query. Their \textit{Locality-constrained Group Sparse Representation (LGSR)} solves:
 \[
-    \min_{x, e} \|y - Ax - e\|_2^2 + \lambda_1 \|d \odot x\|_2^2 + \lambda_2 \|e\|_{2,1},
+    \min_x \|y - Ax\|_2^2 + \lambda_1 \sum_{j=1}^c \|x_j\|_2 + \lambda_2 \|d \odot x\|_2^2,
 \]
-where $y$ is the test sample, $A$ is the training dictionary, and $d$ is a locality adaptor vector. The term $\|e\|_{2,1}$ specifically enforces the error to be concentrated in spatial blocks.
-\textbf{Algorithmic Solution:} The problem is solved using an iterative alternating minimization strategy.
-\textit{Convergence conditions:} The displayed fixed-dictionary objective has smooth convex coupling and a block-separable nonsmooth penalty. Under the preceding exact-update, compactness, and block-uniqueness conditions, alternating block minimization has globally optimal accumulation points~\cite{Tseng2001}. Fixing $A$ alone does not establish these conditions or a unique coefficient vector.
+where $y$ is the query image, $A$ is the training dictionary, $x_j$ is the coefficient block for identity $j$, and $d$ gives larger weights to training images farther from the query. The group penalty concentrates the representation on a small number of identities, and the locality term favors nearby training images.
+\textbf{Algorithmic Solution:} The authors use a gradient projection method to estimate the coefficients and assign the query to the identity with the smallest reconstruction error.
 
 \subsection{Detection of Algorithmically Generated Malicious Domains}
 
@@ -271,14 +278,14 @@ The classification problem is formulated as a supervised learning task using \te
 \[
     \min_{\beta} \sum_{i} \left( y_i - \beta_0 - \sum_{j} \beta_j x_{ij} \right)^2 + \lambda \sum_{j} |\beta_j|.
 \]
-Here, the $\ell_1$ regularization term enforces sparsity, selecting only the most discriminative statistical features.
+Here, the $\ell_1$ penalty promotes sparsity in the statistical feature coefficients. The groups of domains define the observations for this regression.
 \textbf{Algorithmic Solution:} The problem is solved using coordinate descent methods (e.g., \texttt{glmnet}).
-\textit{Convergence conditions:} For squared-loss Lasso, the $\ell_1$ term is coordinate-separable. Global optimality of accumulation points follows under the preceding exact cyclic-update and regularity conditions~\cite{Tseng2001}, not from convexity alone. This does not guarantee unique coefficients or correct feature selection.
+\textit{Convergence conditions:} For squared-loss Lasso, the $\ell_1$ term is coordinate-separable. Under exact cyclic updates, a compact initial level set, and unique minimizers of the coordinate subproblems, accumulation points are globally optimal~\cite{Tseng2001}.
 
 
 \section{Discussion}
 
-The applications reviewed in this report demonstrate that Group Sparsity provides a unifying mathematical framework for addressing security challenges in cyber-physical and networked systems. Whether in identifying compromised manufacturing stages, detecting coordinated false data injection in smart grids, or isolating occlusions in biometric recognition, these methods exploit low-dimensional structures to enable scalable detection, localization, and interpretation of adversarial behavior.
+The applications reviewed in this report illustrate how group structure can support detection, localization, and classification in security-oriented systems. Examples include identifying affected manufacturing stages, analyzing clustered measurements in smart grids, and recognizing faces from groups of training images.
 
 \paragraph{Research Gaps.}
 Although structured sparsity has demonstrated substantial potential in security-oriented applications, several gaps remain open in the literature:
@@ -300,6 +307,8 @@ Although structured sparsity has demonstrated substantial potential in security-
     Problems such as DGA-based botnet detection exhibit clear group-level statistical behavior. However, structured sparsity methods have not yet been fully leveraged to capture these family-level signatures compared to traditional statistical methods.
 \end{itemize}
 Addressing these gaps requires the development of adaptive, graph-aware, and computationally efficient optimization algorithms. Such advancements will enable more accurate and ready-to-deploy detection systems capable of handling the complexity of modern adversarial patterns.
+
+Recent advances in large language models (LLMs) have enabled applications that retrieve external information and invoke software tools. These capabilities introduce risks such as indirect prompt injection, in which untrusted content can influence a system's actions or cause it to disclose sensitive information~\cite{Vassilev2025}. In this setting, grouping tool calls and data access events by session could help identify anomalous patterns that span several actions. Evaluating group sparsity on such audit logs is a direction for future work.
 
 \section{Experimental Evaluation and Interpretation}
 
